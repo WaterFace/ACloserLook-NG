@@ -83,7 +83,7 @@ void LoadCallback(SKSE::SerializationInterface* a_intfc)
 	std::uint32_t length;
 	while (a_intfc->GetNextRecordInfo(type, version, length)) {
 		if (version != kSerializationVersion) {
-			SKSE::log::error("Loaded data is out of date! Read (%u), expected (%u) for type code (%s)", version, kSerializationVersion, DecodeTypeCode(type).c_str());
+			SKSE::log::error("Loaded data is out of date! Read ({}), expected ({}) for type code ({})", version, static_cast<std::uint32_t>(kSerializationVersion), DecodeTypeCode(type));
 			continue;
 		}
 
@@ -101,7 +101,7 @@ void LoadCallback(SKSE::SerializationInterface* a_intfc)
 			}
 			break;
 		default:
-			SKSE::log::error("Unrecognized record type (%s)!", DecodeTypeCode(type).c_str());
+			SKSE::log::error("Unrecognized record type ({})!", DecodeTypeCode(type));
 			break;
 		}
 	}
@@ -123,7 +123,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 	InitializeLogging();
 	SKSE::log::info("ACloserLook-NG loaded");
 
-	SKSE::Init(a_skse);
+	SKSE::Init(a_skse, false);
 
 	auto messaging = SKSE::GetMessagingInterface();
 	if (!messaging->RegisterListener("SKSE", MessageHandler)) {

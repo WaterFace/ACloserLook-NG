@@ -9,9 +9,12 @@ project(
         VERSION 1.0.0
         DESCRIPTION "A port of ACloserLook to CommonLibSSE-NG"
         LANGUAGES CXX)
+set(ACL_COMMONLIB_ROOT "" CACHE PATH "CommonLibSSE-NG source checkout (optional, for Skyrim 1.7.x)")
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+if(NOT ACL_COMMONLIB_ROOT)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+endif()
 
 include(GNUInstallDirs)
 
@@ -29,9 +32,7 @@ set(sources
         src/Events.cpp
         src/LookHandler.cpp
         src/main.cpp
-        src/Papyrus.cpp
-
-        ${CMAKE_CURRENT_BINARY_DIR}/version.rc)
+        src/Papyrus.cpp)
 
 set(tests
         )
@@ -43,11 +44,23 @@ source_group(
         ${sources}
         ${tests})
 
+list(APPEND sources ${CMAKE_CURRENT_BINARY_DIR}/version.rc)
 
 ########################################################################################################################
 ## Configure target DLL
 ########################################################################################################################
-find_package(CommonLibSSE CONFIG REQUIRED)
+if(ACL_COMMONLIB_ROOT)
+    set(ENABLE_SKYRIM_SE ON CACHE BOOL "" FORCE)
+    set(ENABLE_SKYRIM_AE ON CACHE BOOL "" FORCE)
+    set(ENABLE_SKYRIM_VR OFF CACHE BOOL "" FORCE)
+    set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(COMMONLIB_PREBUILT OFF CACHE BOOL "" FORCE)
+    set(COMMONLIB_ENABLE_IPO OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${ACL_COMMONLIB_ROOT}" "${CMAKE_BINARY_DIR}/commonlib")
+    include("${ACL_COMMONLIB_ROOT}/cmake/CommonLibSSE.cmake")
+else()
+    find_package(CommonLibSSE CONFIG REQUIRED)
+endif()
 
 add_commonlibsse_plugin(${PROJECT_NAME} SOURCES ${headers} ${sources})
 add_library("${PROJECT_NAME}::${PROJECT_NAME}" ALIAS "${PROJECT_NAME}")
